@@ -1,0 +1,53 @@
+def average(numbers):
+    """Среднее арифметическое списка чисел.
+
+    Контракт:
+      вход  - непустой список (или кортеж) чисел int/float;
+      выход - float, среднее арифметическое;
+      ошибки - ValueError для пустого списка (или не списка),
+               TypeError, если среди элементов есть не число
+               (bool тоже считается недопустимым).
+    """
+    if not isinstance(numbers, (list, tuple)) or len(numbers) == 0:
+        raise ValueError("Список должен быть непустым")
+    for x in numbers:
+        if isinstance(x, bool) or not isinstance(x, (int, float)):
+            raise TypeError("Элементы должны быть числами")
+    return sum(numbers) / len(numbers)
+
+import unittest
+
+from solution import average
+
+
+class AverageTests(unittest.TestCase):
+    def test_normal(self):
+        self.assertEqual(average([1, 2, 3]), 2)
+
+    def test_single_element(self):
+        self.assertEqual(average([5]), 5)
+
+    def test_negative_numbers(self):
+        self.assertEqual(average([-4, -2]), -3)
+
+    def test_float_values(self):
+        self.assertAlmostEqual(average([0.1, 0.2, 0.3]), 0.2)
+
+    def test_empty_list(self):
+        with self.assertRaises(ValueError):
+            average([])
+
+
+# --- творческое задание: bool и нечисла недопустимы ---
+class CreativeTests(unittest.TestCase):
+    def test_bool_is_not_a_number(self):
+        with self.assertRaises(TypeError):
+            average([1, True])
+
+    def test_string_is_not_a_number(self):
+        with self.assertRaises(TypeError):
+            average([1, "2"])
+
+
+if __name__ == "__main__":
+    unittest.main()
