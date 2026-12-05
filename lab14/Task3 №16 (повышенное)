@@ -1,0 +1,110 @@
+MAX_WITHDRAW = 500000  # максимум за одно снятие (творческое задание)
+
+
+def _check_amount(amount):
+    if isinstance(amount, bool) or not isinstance(amount, int) or amount <= 0:
+        raise ValueError("Сумма должна быть положительным целым числом")
+
+
+class BankAccount:
+    """Банковский счет.
+
+    Контракт:
+      BankAccount(balance=0) - начальный остаток, целое число >= 0;
+      deposit(amount)  - пополнение на положительную целую сумму;
+      withdraw(amount) - снятие положительной целой суммы;
+      balance          - текущий остаток (только чтение);
+      ошибки - ValueError при нецелой или неположительной сумме, при попытке
+               снять больше остатка (остаток не может быть отрицательным)
+               и при снятии больше MAX_WITHDRAW за один раз.
+    """
+
+    def __init__(self, balance=0):
+        if isinstance(balance, bool) or not isinstance(balance, int) or balance < 0:
+            raise ValueError("Начальный остаток должен быть целым и >= 0")
+        self._balance = balance
+
+    @property
+    def balance(self):
+        return self._balance
+
+    def deposit(self, amount):
+        _check_amount(amount)
+        self._balance += amount
+
+    def withdraw(self, amount):
+        _check_amount(amount)
+        if amount > MAX_WITHDRAW:
+            raise ValueError("Превышен лимит одного снятия")
+        if amount > self._balance:
+            raise ValueError("Недостаточно средств")
+        self._balance -= amount
+
+import unittest
+
+from solution import BankAccount
+
+
+class BankAccountTests(unittest.TestCase):
+    # в каждом тесте создается новый объект, тесты независимы
+
+    def test_deposit(self):
+        acc = BankAccount(100)
+        acc.deposit(50)
+        self.assertEqual(acc.balance, 150)
+
+    def test_withdraw(self):
+        acc = BankAccount(100)
+        acc.withdraw(30)
+        self.assertEqual(acc.balance, 70)
+
+    def test_withdraw_entire_balance(self):
+        acc = BankAccount(100)
+        acc.withdraw(100)
+        self.assertEqual(acc.balance, 0)
+
+    def test_withdraw_more_than_balance(self):
+        acc = BankAccount(100)
+        with self.assertRaises(ValueError):
+            acc.withdraw(101)
+        self.assertEqual(acc.balance, 100)
+
+    def test_deposit_zero(self):
+        acc = BankAccount()
+        with self.assertRaises(ValueError):
+            acc.deposit(0)
+
+    def test_withdraw_negative(self):
+        acc = BankAccount(100)
+        with self.assertRaises(ValueError):
+            acc.withdraw(-5)
+
+    def test_float_amount(self):
+        acc = BankAccount(100)
+        with self.assertRaises(ValueError):
+            acc.deposit(10.5)
+
+    def test_sequence_of_operations(self):
+        acc = BankAccount()
+        acc.deposit(200)
+        acc.withdraw(50)
+        acc.deposit(25)
+        self.assertEqual(acc.balance, 175)
+
+
+# --- творческое задание: лимит одного снятия ---
+class CreativeTests(unittest.TestCase):
+    def test_withdraw_over_limit(self):
+        acc = BankAccount(1000000)
+        with self.assertRaises(ValueError):
+            acc.withdraw(500001)
+        self.assertEqual(acc.balance, 1000000)
+
+    def test_withdraw_exactly_limit(self):
+        acc = BankAccount(1000000)
+        acc.withdraw(500000)
+        self.assertEqual(acc.balance, 500000)
+
+
+if __name__ == "__main__":
+    unittest.main()
